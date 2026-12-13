@@ -5,14 +5,17 @@
    worker sends the playback envelope before playing, and KITTY maps the
    time since the PLAYING state to it (K2). It is dark otherwise.
 
-   KITTY MODEL/A,SPEAK/S,SAY/K,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N
+   KITTY MODEL/A,SPEAK/S,SAY/K,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N,HANDSFREE/S
      SPEAK      speak replies (otherwise text only, ChatML)
      SAY        (one or more) send this text turn when the worker is ready
      LISTEN     start a listen turn when the worker is ready
      REPLAY     PCM file used instead of the microphone in listen turns
      QUIT       quit after the scripted turn ends (tests)
      SNAPSHOTS  print "snapshot NAME" at each state and hold briefly (tests)
-     LATENCY    ms between the PLAYING state and audible output (default 0) */
+     LATENCY    ms between the PLAYING state and audible output (default 0)
+     HANDSFREE  start in hands-free mode (needs SPEAK): the worker waits for
+                the wake word, takes the turn after it and keeps listening
+                for follow-up turns; the Hands-free button toggles it */
 #include <stdio.h>
 #include <string.h>
 
@@ -138,13 +141,13 @@ static void to_utf8(const char *local, char *out, size_t size)
     out[used] = 0;
 }
 
-enum { ID_SEND = 1, ID_TALK, ID_STOP, ID_RESET };
+enum { ID_SEND = 1, ID_TALK, ID_STOP, ID_RESET, ID_HANDS };
 
 struct Kitty
 {
     struct VoiceClient client;
-    Object *app, *window, *kitt, *state, *transcript, *input, *send, *talk, *stop, *reset;
-    BOOL ready, busy, quitting, worker_gone, snapshots, exit_seen;
+    Object *app, *window, *kitt, *state, *transcript, *input, *send, *talk, *stop, *reset, *hands;
+    BOOL ready, busy, quitting, worker_gone, snapshots, exit_seen, spoken, handsfree;
     ULONG generation;
     LONG exit_status, exit_expunged;
     const char *replay;
@@ -168,6 +171,7 @@ struct Kitty
 };
 
 static void snapshot(struct Kitty *k, const char *name);
+static void show_state(struct Kitty *k, const char *state);
 
 static void arm_timer(struct Kitty *k)
 {
@@ -255,6 +259,7 @@ static const char *stage_name(ULONG stage)
     case VOICE_PHONEMIZING:
     case VOICE_SYNTHESIZING: return "Preparing speech";
     case VOICE_PLAYING: return "Speaking";
+    case VOICE_WAITING: return "Waiting for the wake word";
     }
     return "Ready";
 }
@@ -310,6 +315,21 @@ static void controls(struct Kitty *k)
     set(k->input, MUIA_Disabled, !idle);
     set(k->stop, MUIA_Disabled, !k->busy || k->quitting);
     set(k->reset, MUIA_Disabled, !idle);
+    set(k->hands, MUIA_Disabled, !k->spoken || !k->ready || k->quitting);
+}
+
+/* Hands-free on or off; the worker starts or ends it when idle. */
+static void hands_free(struct Kitty *k, BOOL on)
+{
+    if (on == k->handsfree || !k->ready || k->quitting)
+        return;
+    if (!voice_client_send(&k->client, VOICE_HANDSFREE, on ? "on" : "off", NULL, NULL))
+        on = FALSE;
+    k->handsfree = on;
+    nnset(k->hands, MUIA_Selected, on);
+    trace(k, "handsfree=%s", on ? "on" : "off");
+    if (!on && !k->busy)
+        show_state(k, "Ready");
 }
 
 static void show_state(struct Kitty *k, const char *state)
@@ -393,12 +413,42 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
         snapshot(k, "ready");
         break;
     case VOICE_STATE:
+        /* In hands-free mode the worker starts turns itself. */
+        if (event->stage != VOICE_WAITING && !k->busy)
+        {
+            k->busy = TRUE;
+            controls(k);
+        }
         show_state(k, stage_name(event->stage));
         if (event->stage == VOICE_PLAYING)
             start_playback(k);
         else
             stop_playback(k);
         snapshot(k, stage_name(event->stage));
+        break;
+    case VOICE_WAKE:
+        snprintf(status, sizeof status, "%ld", (long)event->status);
+        trace(k, "wake=%s", status);
+        if (event->status == 2)
+        {
+            /* Armed: the phrase belongs to the model, not to KITTY. */
+            char phrase[VOICE_LINE], shown[VOICE_LINE + 32];
+
+            to_display(event->text, phrase, sizeof phrase);
+            if (*phrase)
+                snprintf(shown, sizeof shown, "Say \"%s\"", phrase);
+            else
+                snprintf(shown, sizeof shown, "Waiting for the wake word");
+            show_state(k, shown);
+        }
+        else if (event->status == 1)
+            show_state(k, "Wake word heard");
+        else if (event->status < 0)
+        {
+            k->handsfree = FALSE;
+            nnset(k->hands, MUIA_Selected, FALSE);
+            show_state(k, "Hands-free is not available (see KITTY.log)");
+        }
         break;
     case VOICE_HEARD:
     {
@@ -484,6 +534,9 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
         case VOICE_TURN_STT_REJECTED: show_state(k, "Not understood"); break;
         case VOICE_TURN_IGNORED: show_state(k, "Ignored"); break;
         case VOICE_TURN_STOPPED: show_state(k, "Stopped"); break;
+        /* Full duplex: the person spoke over the reply (the worker normally
+           continues with what they said before this event arrives). */
+        case VOICE_TURN_INTERRUPTED: show_state(k, "Interrupted"); break;
         default:
             show_state(k, "Turn failed");
             append(k, "KITTY:", k->error_log[0] ? "(this turn failed; details in KITTY.log)" : "(this turn failed)");
@@ -552,6 +605,10 @@ static Object *build(struct Kitty *k, struct MUI_CustomClass *mcc)
                     Child, (IPTR)(k->talk = SimpleButton("_Talk")),
                     Child, (IPTR)(k->stop = SimpleButton("S_top")),
                     Child, (IPTR)(k->reset = SimpleButton("_Reset")),
+                    Child, (IPTR)(k->hands = TextObject, ButtonFrame, MUIA_Background, MUII_ButtonBack,
+                        MUIA_InputMode, MUIV_InputMode_Toggle, MUIA_Text_PreParse, (IPTR)"\33c",
+                        MUIA_Text_Contents, (IPTR)"_Hands-free", MUIA_Text_HiChar, 'h',
+                        MUIA_ControlChar, 'h', MUIA_CycleChain, 1, End),
                 End,
             End,
         End),
@@ -562,15 +619,16 @@ int main(void)
 {
     static struct Kitty k;
     struct MUI_CustomClass *mcc;
-    IPTR options[8] = { 0 };
+    IPTR options[9] = { 0 };
     struct RDArgs *rdargs;
     const char *model;
     STRPTR *say;
-    BOOL listen, quit_after;
+    BOOL listen, quit_after, hands_at_start;
     ULONG signals = 0;
     int rc = 20, exited = 0, scripted;
 
-    rdargs = ReadArgs("MODEL/A,SPEAK/S,SAY/K/M,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N", options, NULL);
+    rdargs = ReadArgs("MODEL/A,SPEAK/S,SAY/K/M,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N,HANDSFREE/S",
+                      options, NULL);
     if (!rdargs)
     {
         PrintFault(IoErr(), "KITTY");
@@ -583,6 +641,8 @@ int main(void)
     quit_after = options[5] != 0;
     k.snapshots = options[6] != 0;
     k.latency_ms = options[7] ? *(LONG *)options[7] : 0;
+    k.spoken = options[1] != 0;
+    hands_at_start = options[8] != 0 && k.spoken;
     if ((k.timer_port = CreateMsgPort())
         && (k.timer = (struct timerequest *)CreateIORequest(k.timer_port, sizeof *k.timer))
         && !OpenDevice((CONST_STRPTR)TIMERNAME, UNIT_MICROHZ, &k.timer->tr_node, 0))
@@ -612,6 +672,7 @@ int main(void)
     DoMethod(k.talk, MUIM_Notify, MUIA_Pressed, FALSE, (IPTR)k.app, 2, MUIM_Application_ReturnID, ID_TALK);
     DoMethod(k.stop, MUIM_Notify, MUIA_Pressed, FALSE, (IPTR)k.app, 2, MUIM_Application_ReturnID, ID_STOP);
     DoMethod(k.reset, MUIM_Notify, MUIA_Pressed, FALSE, (IPTR)k.app, 2, MUIM_Application_ReturnID, ID_RESET);
+    DoMethod(k.hands, MUIM_Notify, MUIA_Selected, MUIV_EveryTime, (IPTR)k.app, 2, MUIM_Application_ReturnID, ID_HANDS);
     controls(&k);
     set(k.window, MUIA_Window_Open, TRUE);
     set(k.window, MUIA_Window_ActiveObject, (IPTR)k.input);
@@ -666,6 +727,13 @@ int main(void)
             voice_client_send(&k.client, VOICE_STOP, NULL, NULL, NULL);
         else if (id == ID_RESET && k.ready && !k.busy)
             voice_client_send(&k.client, VOICE_RESET, NULL, NULL, NULL);
+        else if (id == ID_HANDS)
+        {
+            IPTR selected = 0;
+
+            get(k.hands, MUIA_Selected, &selected);
+            hands_free(&k, selected != 0);
+        }
 
         if (k.worker_gone)
         {
@@ -692,6 +760,8 @@ int main(void)
 
             handle(&k, event, quit_after && scripted);
             voice_client_done(&k.client, event);
+            if (first_ready && k.ready && hands_at_start)
+                hands_free(&k, TRUE);
             if (first_ready && k.ready && scripted)
                 next_step(&k);
             else if (first_ready && !k.ready && quit_after)
