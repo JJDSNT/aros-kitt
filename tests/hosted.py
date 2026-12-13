@@ -21,6 +21,8 @@ parser.add_argument("--sdk", type=Path, default=Path(os.environ.get(
     "AROS_SDK", Path.home() / "aros-sdk/hosted-x86_64/current")))
 parser.add_argument("--timeout", type=float, default=120)
 parser.add_argument("--marker", required=True)
+parser.add_argument("--guest-from", type=Path,
+                    help="copy this prepared guest (for example one staged by aros-inference) instead of the pair's")
 parser.add_argument("out", type=Path)
 parser.add_argument("program", type=Path)
 parser.add_argument("arguments", nargs="*")
@@ -34,15 +36,17 @@ out.mkdir(parents=True, exist_ok=True)
 for old in out.glob("*.png"):
     old.unlink()
 # The Developer SDK is not needed at run time.
-subprocess.run(["cp", "-a", "--reflink=auto", sdk / "guest", guest], check=True)
-shutil.rmtree(guest / "Developer")
+source = args.guest_from.resolve(strict=True) if args.guest_from else sdk / "guest"
+subprocess.run(["cp", "-a", "--reflink=auto", source, guest], check=True)
+if (guest / "Developer").exists():
+    shutil.rmtree(guest / "Developer")
 name = args.program.name
 shutil.copy2(args.program, guest / "C" / name)
 log = out / f"{name}.log"
 guest_log = guest / f"{name}.log"
 guest_log.write_text("")
 (guest / "S/Startup-Sequence").write_text(
-    f"FailAt 21\nStack 262144\nC:{name} {' '.join(args.arguments)} >SYS:{name}.log\nC:Shutdown\n")
+    f"FailAt 21\nStack 1048576\nC:{name} {' '.join(args.arguments)} >SYS:{name}.log\nC:Shutdown\n")
 print(f"SDK {sdk}\nkernel {subprocess.check_output(['sha256sum', guest / 'boot/linux/kernel'], text=True).split()[0]}",
       flush=True)
 

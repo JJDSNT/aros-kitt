@@ -3,12 +3,21 @@
 AROS_SDK ?= $(HOME)/aros-sdk/hosted-x86_64/current
 AROS_CC := $(AROS_SDK)/bin/x86_64-aros-gcc
 OUT := .kitt-build
+# KITTY drives the voice worker of aros-inference through its client source.
+# The protocol is a source contract between the two repositories, not an ABI.
+INFERENCE ?= $(HOME)/aros-inference
 CFLAGS := -std=gnu99 -O2 -Wall -Wextra -Werror -Isrc
 AROS_CFLAGS := $(CFLAGS) -Wno-pointer-sign
 CLASS := src/kitt.c src/kitt-geometry.c src/kitt.h src/kitt-geometry.h
 
 .PHONY: all check check-host check-hosted demo-hosted clean
-all: $(OUT)/kitt-demo $(OUT)/kitt-check
+all: $(OUT)/kitt-demo $(OUT)/kitt-check $(OUT)/kitty
+
+$(OUT)/kitty: app/kitty.c $(CLASS) $(INFERENCE)/apps/voice-client.c $(INFERENCE)/apps/voice-client.h $(INFERENCE)/apps/voice-worker.h
+	@mkdir -p $(OUT)
+	$(AROS_CC) $(AROS_CFLAGS) -I$(INFERENCE)/apps app/kitty.c src/kitt.c src/kitt-geometry.c \
+	    $(INFERENCE)/apps/voice-client.c -o $@
+	git -C $(INFERENCE) describe --always --dirty > $(OUT)/kitty.inference-revision
 
 $(OUT)/kitt-demo: demo/kitt-demo.c $(CLASS)
 	@mkdir -p $(OUT)

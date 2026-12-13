@@ -1,0 +1,63 @@
+guest_free_before_load=2115562832 largest=1300623344
+model_load_status=0
+session_open_status=0
+guest_free_before=2115562832 guest_free_loaded=839202512 startup_wall_seconds=4.035001
+state=Ready
+capture_attempt=1 guest_free=839201120
+state=Listening
+vad_endpoint=56.010016 vad_hangover_seconds=0.000000 sample=38080
+capture_closed=pass
+state=Transcribing
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4990
+guest_free_before=834622320 guest_free_with_features=833647472
+guest_free_before=832900704
+setup_wall_seconds=3.829995 guest_free_loaded=735379792
+inference_wall_seconds=0.394987
+native_transcript=meu nome é helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=830957760
+stt_wall_seconds=5.904963 guest_free=836867040
+heard=meu nome é helena e mal em recife
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+meu nome é helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=837138208
+generation_submitted
+
+reply=Olá Helena! Como posso ajudar você hoje em Recife?
+history_turns=0
+generated_tokens=15 request_wall_seconds=9.729856
+reply=Olá Helena! Como posso ajudar você hoje em Recife?
+shown=Ol� Helena! Como posso ajudar voc� hoje em Recife?
+state=Preparing speech
+binding=RAM:voice-00000000422f4620/reply-1.in tokens=29
+binding=RAM:voice-00000000422f4620/reply-2.in tokens=95
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.449975
+state=Preparing speech
+guest_free_before=830648176
+setup_wall_seconds=5.414968 guest_free_loaded=756875776
+pcm=RAM:voice-00000000422f4620/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.185032 rtf=0.2415 guest_free_after_run=756837168
+pcm=RAM:voice-00000000422f4620/audio tokens=95 scale=1.00 samples=43008 inference_wall_seconds=0.494966 rtf=0.2538 guest_free_after_run=756747360
+piper_session_closed=pass guest_free_released=830516752
+synthesis_seconds=6.120000
+envelope=136 windows of 20 ms, peak 39
+state=Speakingaudio_submit_wall_seconds=16.311129 guest_free=833282848
+
+ahi_playback=0 bytes=119808
+playback_seconds=2.728983
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=63
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (1 turns)

@@ -1,0 +1,164 @@
+python3 build_support/driver.py hosted-x86_64-webrtc
+Up to date: hosted-x86_64 webrtc
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/webrtc
+python3 build_support/driver.py hosted-x86_64-jvscribe-frontend
+Up to date: hosted-x86_64 jvscribe-frontend
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/jvscribe-frontend
+python3 build_support/driver.py hosted-x86_64-dialogue-ort
+Up to date: hosted-x86_64 dialogue-ort
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/dialogue-ort
+python3 build_support/driver.py hosted-x86_64-dialogue
+Up to date: hosted-x86_64 dialogue
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/dialogue-avx2
+python3 build_support/driver.py hosted-x86_64-language
+Up to date: hosted-x86_64 language
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/language-avx2
+python3 build_support/driver.py hosted-x86_64-voice-dialogue
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/dialogue-stt
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/voice-dialogue
+python3 build_support/driver.py hosted-x86_64-piper-ort
+Up to date: hosted-x86_64 piper-ort
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/piper-ort
+python3 build_support/driver.py hosted-x86_64-tts
+Up to date: hosted-x86_64 tts
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/tts
+python3 build_support/driver.py hosted-x86_64-piper-phonemizer
+Up to date: hosted-x86_64 piper-phonemizer
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/piper-phonemizer
+python3 build_support/driver.py hosted-x86_64-piper-text
+Artifacts: /home/jaime/aros-inference/.inference-build/hosted-x86_64/piper-text
+python3 tests/hosted.py kitty
+Native test evidence: /home/jaime/aros-inference/.inference-build/work/checks/kitty-8erze75r
+KITTY SHA-256: 455113afaa8a6a085776ac5486fa7181d399be43b2332d5bb0b2f51a4afbd0a0
+Devs/ahi.device SHA-256: 325494f1b15f9057d8baf38e2596c3d5f1ddefbcd7eba211a9b9b29da97084a4
+Devs/AHI/alsa.audio SHA-256: d5dc2af82f2cd5894f486cdcbeebcf31743d4a2b794a5a28176a2799464c9e19
+Using CPython 3.11.15
+Creating virtual environment at: .inference-build/work/checks/kitty-8erze75r/venv
+Activate with: source .inference-build/work/checks/kitty-8erze75r/venv/bin/activate
+Using Python 3.11.15 environment at: .inference-build/work/checks/kitty-8erze75r/venv
+Resolved 12 packages in 23ms
+Installed 12 packages in 1.68s
+ + coloredlogs==15.0.1
+ + flatbuffers==25.12.19
+ + humanfriendly==10.1
+ + kaldi-native-fbank==1.22.3
+ + mpmath==1.3.0
+ + numpy==2.2.6
+ + onnx==1.17.0
+ + onnxruntime==1.22.1
+ + packaging==26.4
+ + piper-tts==1.3.0
+ + protobuf==7.36.2
+ + sympy==1.14.0
+2026-12-13 01:51:35,707 ort_format_model.utils [INFO] - Created config in /home/jaime/aros-inference/.inference-build/work/checks/kitty-8erze75r/pt_BR-faber-medium.required_operators_and_types.basic.config
+Converting models with optimization style 'Fixed' and level 'basic'
+Converting optimized ONNX model /home/jaime/aros-inference/.inference-build/downloads/test-fixtures/pt_BR-faber-medium.onnx to ORT format model /home/jaime/aros-inference/.inference-build/work/checks/kitty-8erze75r/pt_BR-faber-medium.basic.ort
+Converted 1/1 models successfully.
+Generating config file from ORT format models with optimization style 'Fixed' and level 'basic'
+ort_package_sha256=4cf11db87d6bafc5bbf27876a069b766a31ea2c21de3f9a9dff021eb55120ea7
+2026-12-13 01:51:40,227 ort_format_model.utils [INFO] - Created config in /home/jaime/aros-inference/.inference-build/work/checks/kitty-8erze75r/jvscribe.required_operators_and_types.basic.config
+Converting models with optimization style 'Fixed' and level 'basic'
+Converting optimized ONNX model /home/jaime/aros-inference/.inference-build/downloads/test-fixtures/jvscribe.onnx to ORT format model /home/jaime/aros-inference/.inference-build/work/checks/kitty-8erze75r/jvscribe.basic.ort
+Converted 1/1 models successfully.
+Generating config file from ORT format models with optimization style 'Fixed' and level 'basic'
+ort_package_sha256=e6e1f00e5995bc581166a5cbd1c8cdd6bfc133ab3d7c6e571189ad50e7652174
+--- kitty-text.log
+guest_free_before_load=2118807712 largest=1580950352
+model_load_status=0
+session_open_status=0
+guest_free_before=2118807712 guest_free_loaded=842429280 startup_wall_seconds=5.674999
+state=Ready
+generation_submitted
+state=Thinking
+reply=Eu sou um assistente virtual desenvolvido em Português.
+history_turns=0
+generated_tokens=14 request_wall_seconds=6.715000
+reply=Eu sou um assistente virtual desenvolvido em Português.
+shown=Eu sou um assistente virtual desenvolvido em Portugu�s.
+state=Preparing speech
+binding=RAM:voice-00000000422f4620/reply-1.in tokens=141
+sentences=1 unknown_codepoints=0
+state=Preparing speech
+guest_free_before=835761648
+setup_wall_seconds=5.475003 guest_free_loaded=760317680
+pcm=RAM:voice-00000000422f4620/audio tokens=141 scale=1.00 samples=59392 inference_wall_seconds=0.649998 rtf=0.2413 guest_free_after_run=760189696
+piper_session_closed=pass guest_free_released=834376880
+envelope=135 windows of 20 ms, peak 32
+audio_submit_wall_seconds=13.585040 guest_free=836875232
+state=Speaking
+ahi_playback=0 bytes=118784
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=63
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (1 turns)
+--- kitty-listen.log
+guest_free_before_load=2115562832 largest=1300623344
+model_load_status=0
+session_open_status=0
+guest_free_before=2115562832 guest_free_loaded=839202512 startup_wall_seconds=4.035001
+state=Ready
+capture_attempt=1 guest_free=839201120
+state=Listening
+vad_endpoint=56.010016 vad_hangover_seconds=0.000000 sample=38080
+capture_closed=pass
+state=Transcribing
+samples=36480 frames=228 feature_bytes=72960 frontend_us=4990
+guest_free_before=834622320 guest_free_with_features=833647472
+guest_free_before=832900704
+setup_wall_seconds=3.829995 guest_free_loaded=735379792
+inference_wall_seconds=0.394987
+native_transcript=meu nome é helena e mal em recife
+feature_frames=228 allocated_score_frames=55 valid_score_frames=55 short_buffer_atomic=pass library=pass
+stt_session_closed=1 guest_free_released=830957760
+stt_wall_seconds=5.904963 guest_free=836867040
+heard=meu nome é helena e mal em recife
+capture_workspace_removed=1
+submitted_context_begin
+<|im_start|>system
+Você é o assistente. A mensagem do usuário é uma transcrição. Responda diretamente em português brasileiro. Não repita a pergunta. Na dúvida, peça uma confirmação breve.<|im_end|>
+<|im_start|>user
+meu nome é helena e mal em recife<|im_end|>
+<|im_start|>assistant
+
+submitted_context_end
+state=Thinkinggeneration_guest_free=837138208
+generation_submitted
+
+reply=Olá Helena! Como posso ajudar você hoje em Recife?
+history_turns=0
+generated_tokens=15 request_wall_seconds=9.729856
+reply=Olá Helena! Como posso ajudar você hoje em Recife?
+shown=Ol� Helena! Como posso ajudar voc� hoje em Recife?
+state=Preparing speech
+binding=RAM:voice-00000000422f4620/reply-1.in tokens=29
+binding=RAM:voice-00000000422f4620/reply-2.in tokens=95
+sentences=2 unknown_codepoints=0
+phonemize_seconds=0.449975
+state=Preparing speech
+guest_free_before=830648176
+setup_wall_seconds=5.414968 guest_free_loaded=756875776
+pcm=RAM:voice-00000000422f4620/audio tokens=29 scale=1.00 samples=16896 inference_wall_seconds=0.185032 rtf=0.2415 guest_free_after_run=756837168
+pcm=RAM:voice-00000000422f4620/audio tokens=95 scale=1.00 samples=43008 inference_wall_seconds=0.494966 rtf=0.2538 guest_free_after_run=756747360
+piper_session_closed=pass guest_free_released=830516752
+synthesis_seconds=6.120000
+envelope=136 windows of 20 ms, peak 39
+state=Speakingaudio_submit_wall_seconds=16.311129 guest_free=833282848
+
+ahi_playback=0 bytes=119808
+playback_seconds=2.728983
+ahi_closed=pass
+spoken_workspace_removed=1
+display_frames=63
+state=Ready
+turn_done=0
+state=Closing
+dialogue_handles_released
+worker_exit=0 expunged=1 commands_back=1
+kitty=pass (1 turns)
+KITTY PASS
+PASS hosted-x86_64 kitty
