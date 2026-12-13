@@ -155,8 +155,11 @@ struct Kitty
     struct timerequest *timer;
     BOOL timer_open, timer_pending, playing;
     struct timeval play_start;
-    unsigned char envelope[VOICE_TEXT];
-    ULONG envelope_length, envelope_ms, envelope_peak, frames;
+    /* Playback envelope from the start of the current audio timeline. The
+       worker streams it in pieces; windows already heard are dropped when
+       the buffer fills (envelope_base counts them). */
+    unsigned char envelope[4 * VOICE_TEXT];
+    ULONG envelope_length, envelope_base, envelope_ms, envelope_peak, frames, envelope_pieces;
     LONG latency_ms;
     char error_log[64];
     /* Scripted turns (tests): texts from SAY, then a listen turn. */
@@ -212,6 +215,9 @@ static void playback_frame(struct Kitty *k)
     if (elapsed >= 0)
     {
         index = (ULONG)elapsed / k->envelope_ms;
+        if (index < k->envelope_base)
+            index = k->envelope_base;
+        index -= k->envelope_base;
         if (index >= k->envelope_length)
         {
             /* The reply has been heard: dark until the worker reports the end. */
@@ -403,11 +409,44 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
         trace(k, "heard=%s", event->text);
         break;
     }
+    case VOICE_ENVELOPE_MORE:
+        if (event->status > 0 && event->status <= VOICE_TEXT && k->envelope_length)
+        {
+            ULONG count = (ULONG)event->status, i;
+
+            if (k->envelope_length + count > sizeof k->envelope)
+            {
+                /* Drop what has been heard: the windows before the frame now. */
+                struct timeval now;
+                ULONG heard;
+
+                GetSysTime(&now);
+                heard = ((now.tv_secs - k->play_start.tv_secs) * 1000
+                         + ((LONG)now.tv_micro - (LONG)k->play_start.tv_micro) / 1000) / k->envelope_ms;
+                heard = heard > k->envelope_base ? heard - k->envelope_base : 0;
+                if (heard > k->envelope_length)
+                    heard = k->envelope_length;
+                memmove(k->envelope, k->envelope + heard, k->envelope_length - heard);
+                k->envelope_length -= heard;
+                k->envelope_base += heard;
+            }
+            if (k->envelope_length + count > sizeof k->envelope)
+                count = sizeof k->envelope - k->envelope_length;
+            memcpy(k->envelope + k->envelope_length, event->text, count);
+            for (i = 0; i < count; i++)
+                if (k->envelope[k->envelope_length + i] > k->envelope_peak)
+                    k->envelope_peak = k->envelope[k->envelope_length + i];
+            k->envelope_length += count;
+            k->envelope_pieces++;
+        }
+        break;
     case VOICE_ENVELOPE:
     {
         ULONG i;
 
         k->envelope_length = event->status > 0 && event->status <= VOICE_TEXT ? (ULONG)event->status : 0;
+        k->envelope_base = 0;
+        k->envelope_pieces = 1;
         k->envelope_ms = event->stage ? event->stage : 20;
         k->envelope_peak = 0;
         memcpy(k->envelope, event->text, k->envelope_length);
@@ -431,7 +470,11 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
     }
     case VOICE_TURN_DONE:
         stop_playback(k);
+        snprintf(status, sizeof status, "%lu windows in %lu pieces",
+                 (unsigned long)(k->envelope_base + k->envelope_length), (unsigned long)k->envelope_pieces);
+        trace(k, "envelope_total=%s", status);
         k->envelope_length = 0;
+        k->envelope_pieces = 0;
         k->busy = FALSE;
         k->turns++;
         switch (event->status)
