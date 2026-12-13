@@ -7,7 +7,7 @@
 
    KITTY MODEL/A,SPEAK/S,SAY/K,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N
      SPEAK      speak replies (otherwise text only, ChatML)
-     SAY        send this text turn when the worker is ready
+     SAY        (one or more) send this text turn when the worker is ready
      LISTEN     start a listen turn when the worker is ready
      REPLAY     PCM file used instead of the microphone in listen turns
      QUIT       quit after the scripted turn ends (tests)
@@ -159,6 +159,9 @@ struct Kitty
     ULONG envelope_length, envelope_ms, envelope_peak, frames;
     LONG latency_ms;
     char error_log[64];
+    /* Scripted turns (tests): texts from SAY, then a listen turn. */
+    STRPTR *script;
+    BOOL script_listen, script_quit, scripted;
 };
 
 static void snapshot(struct Kitty *k, const char *name);
@@ -345,6 +348,21 @@ static void quit(struct Kitty *k)
     controls(k);
 }
 
+
+/* Start the next scripted turn; after the last one, quit if asked. */
+static void next_step(struct Kitty *k)
+{
+    if (k->script && *k->script)
+        send_turn(k, VOICE_TEXT_TURN, (const char *)*k->script++);
+    else if (k->script_listen)
+    {
+        k->script_listen = FALSE;
+        send_turn(k, VOICE_LISTEN_TURN, NULL);
+    }
+    else if (k->script_quit)
+        quit(k);
+}
+
 static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_turn)
 {
     char status[64];
@@ -433,7 +451,7 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
         controls(k);
         snapshot(k, "turn-done");
         if (quit_after_turn)
-            quit(k);
+            next_step(k);
         break;
     case VOICE_STOPPED:
     case VOICE_RESET_DONE:
@@ -503,19 +521,20 @@ int main(void)
     struct MUI_CustomClass *mcc;
     IPTR options[8] = { 0 };
     struct RDArgs *rdargs;
-    const char *model, *say;
+    const char *model;
+    STRPTR *say;
     BOOL listen, quit_after;
     ULONG signals = 0;
     int rc = 20, exited = 0, scripted;
 
-    rdargs = ReadArgs("MODEL/A,SPEAK/S,SAY/K,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N", options, NULL);
+    rdargs = ReadArgs("MODEL/A,SPEAK/S,SAY/K/M,LISTEN/S,REPLAY/K,QUIT/S,SNAPSHOTS/S,LATENCY/K/N", options, NULL);
     if (!rdargs)
     {
         PrintFault(IoErr(), "KITTY");
         return 20;
     }
     model = (const char *)options[0];
-    say = (const char *)options[2];
+    say = (STRPTR *)options[2];
     listen = options[3] != 0;
     k.replay = (const char *)options[4];
     quit_after = options[5] != 0;
@@ -528,7 +547,10 @@ int main(void)
         k.timer_open = TRUE;
         TimerBase = k.timer->tr_node.io_Device;
     }
-    scripted = say || listen;
+    scripted = (say && *say) || listen;
+    k.script = say;
+    k.script_listen = listen;
+    k.script_quit = quit_after;
 
     if ((CodesetsBase = OpenLibrary(CODESETSNAME, CODESETSVER)))
         system_codeset = CodesetsFindA(NULL, NULL);
@@ -628,12 +650,7 @@ int main(void)
             handle(&k, event, quit_after && scripted);
             voice_client_done(&k.client, event);
             if (first_ready && k.ready && scripted)
-            {
-                if (say)
-                    send_turn(&k, VOICE_TEXT_TURN, say);
-                else
-                    send_turn(&k, VOICE_LISTEN_TURN, NULL);
-            }
+                next_step(&k);
             else if (first_ready && !k.ready && quit_after)
                 quit(&k);
         }
