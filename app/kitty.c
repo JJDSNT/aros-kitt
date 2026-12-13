@@ -158,6 +158,7 @@ struct Kitty
     unsigned char envelope[VOICE_TEXT];
     ULONG envelope_length, envelope_ms, envelope_peak, frames;
     LONG latency_ms;
+    char error_log[64];
 };
 
 static void snapshot(struct Kitty *k, const char *name);
@@ -422,7 +423,10 @@ static void handle(struct Kitty *k, struct VoiceEvent *event, BOOL quit_after_tu
         case VOICE_TURN_STT_REJECTED: show_state(k, "Not understood"); break;
         case VOICE_TURN_IGNORED: show_state(k, "Ignored"); break;
         case VOICE_TURN_STOPPED: show_state(k, "Stopped"); break;
-        default: show_state(k, "Turn failed"); break;
+        default:
+            show_state(k, "Turn failed");
+            append(k, "KITTY:", k->error_log[0] ? "(this turn failed; details in KITTY.log)" : "(this turn failed)");
+            break;
         }
         snprintf(status, sizeof status, "%ld", (long)event->status);
         trace(k, "turn_done=%s", status);
@@ -547,7 +551,29 @@ int main(void)
     set(k.window, MUIA_Window_Open, TRUE);
     set(k.window, MUIA_Window_ActiveObject, (IPTR)k.input);
 
-    if (!voice_client_start(&k.client, model, options[1] ? "--speak" : "--chatml"))
+    /* The worker and its helpers report errors on the error stream they
+       inherit. From a Shell that is its console: written to, it would open
+       a console window over KITTY. Send them to a log file instead and show
+       failures in the window. */
+    BPTR error_log = BNULL, old_error = BNULL;
+    static const char *const logs[] = {"T:KITTY.log", "RAM:KITTY.log"};
+    /* No "insert volume" requester when T: is not assigned. */
+    struct Process *self = (struct Process *)FindTask(NULL);
+    APTR window = self->pr_WindowPtr;
+    self->pr_WindowPtr = (APTR)-1;
+    for (unsigned i = 0; i < 2 && !error_log; i++)
+        if ((error_log = Open((CONST_STRPTR)logs[i], MODE_NEWFILE)))
+            snprintf(k.error_log, sizeof k.error_log, "%s", logs[i]);
+    self->pr_WindowPtr = window;
+    if (error_log)
+    {
+        old_error = SelectErrorOutput(error_log);
+        trace(&k, "error_log=%s", k.error_log);
+    }
+    int started = voice_client_start(&k.client, model, options[1] ? "--speak" : "--chatml");
+    if (error_log)
+        SelectErrorOutput(old_error);
+    if (!started)
     {
         show_state(&k, "Voice worker did not start");
         k.worker_gone = TRUE;
@@ -633,6 +659,8 @@ int main(void)
                (long)k.exit_expunged, complete);
         rc = k.exit_seen && k.exit_status == 0 && complete ? 0 : 10;
     }
+    if (error_log)
+        Close(error_log);
     stop_playback(&k);
     set(k.window, MUIA_Window_Open, FALSE);
     MUI_DisposeObject(k.app);
