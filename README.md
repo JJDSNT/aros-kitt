@@ -12,7 +12,16 @@ The central red, mirrored three-column display responds exclusively to the repre
 
 ## Status
 
-Design stage. No implementation, build or runtime qualification is claimed here. The existing [inference project](https://github.com/JJDSNT/aros-inference) is the functional foundation; this project does not replace or duplicate it.
+K1 in progress. A first embedded Zune class and demo run on hosted AROS x86_64 (true colour), with pixel readback checks; temporal response, limited palettes, m68k and external MCC packaging are still open. See [current state](AI_context/current_state.md). The existing [inference project](https://github.com/JJDSNT/aros-inference) is the functional foundation; this project does not replace or duplicate it.
+
+## Build and check
+
+```sh
+make check          # host geometry check, then the on-target check and demo in Xvfb
+make all            # .kitt-build/kitt-demo and .kitt-build/kitt-check
+```
+
+The compiler and SDK come from `~/aros-sdk/hosted-x86_64/current` (override `AROS_SDK`). `xvfb-run` and ImageMagick `import` are needed for the hosted runs.
 
 ## Documentation
 

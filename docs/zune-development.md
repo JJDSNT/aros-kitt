@@ -12,7 +12,7 @@ Living engineering record for KITT, not a standalone skill or additional roadmap
 6. Use deterministic level input in the demo. Coalesce changes; avoid unnecessary redraws. If animation requires a timer, pair Application input-handler registration/removal and suspend it when hidden.
 7. Document the public API, ownership, task affinity, ranges, errors and installation requirements once validated.
 
-## Validation checklist (pending)
+## Validation checklist (hosted x86_64 true colour done 2026-12-13; m68k, limited palette and MCC packaging pending)
 
 - Native build and class creation on hosted x86-64 and m68k.
 - Deterministic mirrored segment geometry, reset and boundary levels.
@@ -28,4 +28,14 @@ Living engineering record for KITT, not a standalone skill or additional roadmap
 
 For each verified pattern record the source revision and symbol, rationale, minimal example, target ABI and test evidence. Record mistakes and rejected approaches as well. A future Zune skill may draw on these records but is explicitly outside current scope.
 
-Status: source-informed plan only. No K1 implementation, build or runtime result is claimed by this document. Existing architecture and K1–K6 roadmap remain unchanged.
+## Runtime-validated patterns (hosted x86_64, 2026-12-13)
+
+- `MUI_CreateCustomClass(NULL, MUIC_Area, NULL, size, dispatcher)` with `BOOPSI_DISPATCHER` builds and links with the central GCC 10.5 pair; `-Wno-pointer-sign` is needed with `-Werror` because SDK prototypes take `CONST_STRPTR`/`ClassID`.
+- `MUIA_FillArea, FALSE` in `OM_NEW` and filling the inner box in `MUIM_Draw` avoids a background flash; Draw distinguishes `MADF_DRAWOBJECT` from `MADF_DRAWUPDATE` and keeps the last drawn steps to redraw only changed segments.
+- Zune's `MUI_Redraw` returns without drawing when the object lacks `MADF_CANDRAW` (source `workbench/libs/muimaster/mui_redraw.c` at `37ec9a91d0`), so `OM_SET` can call it while hidden or closed; the check confirmed no drawing while hidden and correct state after show.
+- `ReadRGBPixel` (cybergraphics) on the window RastPort gives a deterministic on-target rendering check without screenshots.
+- `CheckMark()` is behind `MUI_OBSOLETE` in the AROS SDK; use `MUI_MakeObject(MUIO_Checkmark, NULL)`.
+- Calling an input handler's `ihn_Method` passes only the method ID, so `MUIM_Application_ReturnID` cannot be used there; the demo paces its envelope in the main loop instead.
+- Opening and disposing a small Zune application loses about 432 bytes per cycle on hosted, the same with plain `Rectangle` objects; measure against such a control before attributing a loss to a class.
+
+Status: an embedded K1 class and demo exist and pass the checks in [current state](../AI_context/current_state.md). The items still open there remain open. Existing architecture and K1–K6 roadmap remain unchanged.

@@ -1,0 +1,14 @@
+screen depth 24, window 368x329, kitt 173x294
+levels=done
+snapshot default-graded-and-binary
+updates=done (2 segments for a small change)
+reset=done
+snapshot resized-larger
+snapshot resized-minimum
+resize=done (minimum 14x30)
+snapshot parameters-directional
+parameters=done
+hide_show=done
+reopen=done
+cycles=done (40 cycles: rectangles 17280 bytes, kitt 17280 bytes)
+kitt_check=pass
