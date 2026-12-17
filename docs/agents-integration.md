@@ -42,32 +42,25 @@ A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint 
 
 ## Recommended ownership
 
-Recognize the current conversational [voice-worker as a reference composition](https://github.com/JJDSNT/aros-inference/blob/main/docs/voice-architecture.md#reference-composition-and-voice-worker-boundary), not as the generic voice service. Its agent-backed evolution coordinates native voice and agent sessions, routes transcripts and responses, and handles correlated interaction/cancellation. Move only duplicated or misplaced provider responsibilities to the relevant existing module; do not replace the current worker by a new voice engine or require a new repository. Preserve the non-agent complete-turn regression path.
-
-Follow the [formal native voice module boundary](https://github.com/JJDSNT/aros-inference/blob/main/docs/voice-architecture.md#formalized-native-voice-module). The existing components are the module foundation; consume their independent perception and speech capabilities directly from KITTY, rather than the mandatory LLM turn in the private voice-worker. Reuse local providers and owner-task contracts; no new separate voice.library dependency.
+The [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) refines the earlier application-owned composition. The current voice-worker and KITTY v0 remain reference evidence, and their reusable seams inform VE1–VE5. KITTY is the VE6 consumer of the optional native Agents conversational capability. Voice remains independent, with no mandatory Agents dependency for standalone clients.
 
 ```text
-KITTY GUI (Zune owner task) ── KITT (levels/reset only)
-          ↕ bounded native messages: UTF-8, states, envelope, commands
-KITTY dialogue controller / reference voice-worker (application-owned worker/task, composition only)
-          ├─ direct native D2 + SE1 session → D3 cognition → inference.library (one GGUF model/session)
-          ├─ independent native voice module (capture, KWS/VAD, STT, TTS)
-          │      └─ AHI playback + own-voice envelope
-          └─ scoped native capabilities; optional MCP/Flow later
+KITTY GUI (Zune owner task) <-> KITT (levels/reset only)
+       <-> bounded native messages/events and preferences
+native Agents conversation (optional shared component)
+       -> D2 + SE1 session / D3 cognition -> inference.library
+       -> native Voice provider -> reusable voice module -> AHI
+       -> scoped native capabilities (authority mediated by Agents)
 ```
 
-Prefer a small selectable cognition adapter at the current worker's generation
-boundary (in coordination with aros-inference/VO12), or an application-owned
-controller composed from extracted, reusable voice functions if inspection
-shows a cleaner seam. Decide after the text-only probe. Select the agent-backed
-path explicitly for KITTY; preserve the non-agent voice-dialogue client as a
-standalone control. Do not bolt a second language agent onto the existing
-complete-turn worker, load a second GGUF model, or require voice to open Agents
-universally. The controller owns one logical conversation, the bounded
-transcript/history/prompt presentation policy, and audio lifecycle. Agents
-owns execution state, cognitive binding/session, operation events and action
-mediation. No automatic long-term memory, tool parser, daemon, or persistence
-is implied. SE1 is the foundation of the direct native K3 product. AG-UI experimentation, A2UI, A2A, Flow and Matter are outside this Express. The native controller owns native session/operation handles; the UI consumes bounded correlated events. Do not duplicate history/models. Measure output, event/state consistency, latency, memory, cancellation and fault recovery on the native path.
+Keep the UI/task bridge, user-facing preferences, explicit consent and
+presentation state in KITTY; keep one bounded semantic dialogue/history,
+provider binding and coordinated turn lifecycle in Agents. Voice continues
+to own capture, recognition, synthesis and playback. No recursive full-turn
+call on agent output, second language model, mandatory daemon, stable ABI
+or transport. Prove the shared component using a small native Shell
+consumer before expanding KITTY. The agent-backed path is not yet
+implemented or qualified. Preserve standalone controls and KITT independence.
 
 ## Concrete findings and minimum changes to investigate
 
@@ -75,10 +68,10 @@ is implied. SE1 is the foundation of the direct native K3 product. AG-UI experim
 |---|---|---|
 | Native run | `AgentAsyncOpen`, D2 owner-task member, `AgentSessionOpen/Start/TrackOutput/Pump/Next/Complete/Cancel/Release`, `AgentCogOpen/Bind/Submit/Read/Consume/Release`. D3 binding is a distinct member; native session tracks its operation ID. | Reuse the SE1 source object (`scripts/build-session-d3.sh`, `tests/session/cognitive.c`), generated SDK and a maintenance member. Prototype on one owner task before touching GUI/audio. |
 | Qwen/ChatML | D3 build pins Inference v4 SDK at `814229f`; `src/cognition.c:start()` sends plain `InfGeneration`. Current voice-worker uses `InfGenerationOptions` with `INF_GENERATION_PARSE_SPECIAL` and opens v6 for ChatML. `AgentCognitiveRequest` has no matching option. | **Confirmed contract gap** for equivalent ChatML behavior. Test direct vs D3 first; if necessary coordinate an opt-in, size/version-checked generation option, preserving the existing v4/default path and negotiating capability/unsupported status. No silent prompt flattening, changes to old binary layouts, or hardcoded Qwen policy in Agents. |
-| Conversation | D3 receives copied, bounded prompt fragments, not a ready-made persistent chat or model-agnostic chat-template API. Current worker builds a 4097-byte prompt buffer and trims history. D3 default prompt is 256 bytes / 4 fragments; current limits allow up to 65536 bytes / 64 fragments. | Keep exactly one application history and reuse the prompt policy; size from real workloads and use `AgentCogSize` before open. Keep model/session resident for turns, bounded history and reset; compare pt-BR multi-turn recall and role fidelity against existing direct voice path, test oversized input and reserved markers. |
+| Conversation | D3 receives copied, bounded prompt fragments, not a ready-made persistent chat or model-agnostic chat-template API. Current worker builds a 4097-byte prompt buffer and trims history. D3 default prompt is 256 bytes / 4 fragments; current limits allow up to 65536 bytes / 64 fragments. | Keep exactly one reusable Agents conversational history and reuse the prompt policy; size from real workloads and use `AgentCogSize` before open. Keep model/session resident for turns, bounded history and reset; compare pt-BR multi-turn recall and role fidelity against existing direct voice path, test oversized input and reserved markers. |
 | Streaming | D3 returns length-delimited pieces which may split UTF-8; SE1 emits counts, not copies. HOLD pauses generation when unacknowledged; default window 1024 bytes/64 pieces. | Copy and validate into bounded UTF-8 buffers, acknowledge only after safe ownership transfer (`AgentSessionAck` + source consumer using `AgentCogConsume`). Handle `AGENT_LOST`/snapshot appropriately, separate display and voice queues; pass ordered text to existing segmenter and TTS. Start with whole final reply for parity before streaming. |
 | Voice boundary | Worker owns complete turns, model, history, private IPC and speech helpers; cannot just call `VOICE_TEXT_TURN` on the agent result or it will generate again. `voice-segmenter.h` and `voice-playback.h` already expose bounded pieces/PCM, not stable ABIs. | Retain/reuse the worker's non-generation stages, extract only evidenced shared seams. Send final transcript to the agent once, render only its response, preserve `VOICE_HEARD/REPLY/ENVELOPE/ENVELOPE_MORE` semantics. Compare half-duplex/replay first; retain wake/duplex behavior only when qualified. |
-| Ownership and cancellation | Agents session operations are owner-task only; UI is a distinct Zune task. A run can be closing until provider quiescence. Playback may already have had an audible effect. | Pump bounded native signals on controller task, marshal copied events to GUI, never hand private handles across tasks. Correlate UI generation, run, operation and audio generation. Stop rejects late output, cancels run, stops STT/TTS/playback, darkens KITT, discards stale events, drains then releases/reuses resources. GUI reset/quit must not falsely report success before quiescence. |
+| Ownership and cancellation | Agents session operations are owner-task only; UI is a distinct Zune task. A run can be closing until provider quiescence. Playback may already have had an audible effect. | Pump bounded native signals on the Agents conversational owner task, marshal copied events to GUI, never hand private handles across tasks. Correlate UI generation, run, operation and audio generation. Stop rejects late output, cancels run, stops STT/TTS/playback, darkens KITT, discards stale events, drains then releases/reuses resources. GUI reset/quit must not falsely report success before quiescence. |
 | Resource profile | Current Inference v6 versus D3-qualified v4; shared backend serialization; historical model admission/expunge problems. D3 model path is direct GGUF; MODELS: convention/managed leases belong to existing Passarela contract. | Prove exact matched SDK/library compatibility, co-resident GGUF/STT/TTS, memory/latency and repeated lifecycle. Keep direct MODELS: path first; optional Passarela resolution later with lease lifetime. No forced RemLibrary/expunge while another owner holds a live open; record and isolate existing defects rather than work around by duplicating runtimes. |
 | Actions | D1/D2 observation/action payloads are scalar. D3 produces typed text, not generic structured tool calls. D4 MCP was accepted in a bounded loopback profile; SE1 explicitly leaves D4 tracked operations for later. | K3 demonstrates a deterministic, read-only or reversible local capability with validation/authorization (deny and cancellation controls). Treat model text as untrusted proposals; explicit bounded interpretation and allowlist, never raw shell execution. Use session interrupt/resume where approval is needed; do not equate approval input with authorization. K6 extends MCP/Flow and external actions after contracts are qualified. |
 
@@ -89,10 +82,11 @@ is implied. SE1 is the foundation of the direct native K3 product. AG-UI experim
    and compare D3 versus native direct Inference with the selected chat
    model and prompt options; test limits, multi-turn context, cancel, reset,
    ownership and cleanup. Resolve only evidenced interface gaps.
-2. **K3b: KITTY text agent.** Integrate the chosen controller seam behind the
-   existing Zune messages; text input via the direct native Agents session, correlated
+2. **K3b: KITTY text agent.** After the reusable text conversation slice is available,
+   consume it behind the existing Zune messages; text input via native Agents, correlated
    events/results to transcript, no blocking UI, no duplicate model/history.
-3. **K3c: voice parity.** Reuse existing STT/TTS/AHI and UI envelope; single
+3. **K3c: voice parity.** Consume the qualified Agents voice integration (VE4–VE5)
+   and preserve the UI envelope; single
    conversation owner, typed and replay spoken turns, no recursive
    generation, correct explicit stop/reset/quit at every stage. First
    half-duplex, then streaming/duplex if their qualified prerequisites hold.
