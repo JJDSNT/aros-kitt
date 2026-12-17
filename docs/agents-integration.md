@@ -77,12 +77,12 @@ implemented or qualified. Preserve standalone controls and KITT independence.
 
 ## K3 implementation sequence (acceptance substeps, not new milestones)
 
-1. **K3a: native text probe.** Preserve current KITTY v0 baseline; build the
-   match-pinned Agents SDK/SE1 component. Reproduce the existing D3 fixture
-   and compare D3 versus native direct Inference with the selected chat
-   model and prompt options; test limits, multi-turn context, cancel, reset,
-   ownership and cleanup. Resolve only evidenced interface gaps.
-2. **K3b: KITTY text agent.** After the reusable text conversation slice is available,
+1. **K3a: native text handoff.** Reuse the accepted J1/VE3 provider and
+   Agents evidence on the matched SDK/image; retain KITTY v0 and stage a
+   minimal client-side compatibility check only where the actual UI
+   integration requires it. Do not repeat the shared D3 fixture or
+   provider qualification as a separate KITTY milestone.
+2. **K3b: KITTY text agent.** After J1 and acceptance of the reusable VE5 text slice,
    consume it behind the existing Zune messages; text input via native Agents, correlated
    events/results to transcript, no blocking UI, no duplicate model/history.
 3. **K3c: voice parity.** Consume the qualified Agents voice integration (VE4–VE5)
@@ -90,7 +90,7 @@ implemented or qualified. Preserve standalone controls and KITT independence.
    conversation owner, typed and replay spoken turns, no recursive
    generation, correct explicit stop/reset/quit at every stage. First
    half-duplex, then streaming/duplex if their qualified prerequisites hold.
-4. **K3d: minimal authorized action.** Native scoped capability (e.g. query a
+4. **K3d: minimal authorized action (J4/VE6).** Native scoped capability (e.g. query a
    test status or toggle a test-owned flag); proposal, permit/refuse, actual
    result, voice feedback; cancel or deny means no unapproved side effect.
    Human approval where required; no hardware or external service needed.
