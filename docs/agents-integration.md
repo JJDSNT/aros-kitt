@@ -4,7 +4,7 @@
 from K3, not only after a standalone conversational architecture has been
 completed. This is a source audit and revised delivery plan, not an
 implementation or a new native qualification. KITT remains independent.
-A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint Agents/Inference Express reference product and acceptance gate. See [joint Sapience gate](https://github.com/JJDSNT/aros-sapience/blob/main/docs/express-roadmap.md#joint-functional-acceptance), [Agents Express](https://github.com/JJDSNT/aros-agents/blob/main/docs/express-roadmap.md), [Inference Express](https://github.com/JJDSNT/aros-inference/blob/main/docs/roadmap.md#inference-express--kitty-reference-delivery). The [proposed joint execution roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md) refines this direction: KITTY consumes the qualified SE2 AG-UI endpoint, after J0 closes prior Inference commitments. Native probes below are foundation and regression tests, not a bypass. Use qualified shared libwebsockets HTTP/SSE; no new private HTTP engine.
+A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint Agents/Inference Express reference product and acceptance gate. See [joint Sapience gate](https://github.com/JJDSNT/aros-sapience/blob/main/docs/express-roadmap.md#joint-functional-acceptance), [Agents Express](https://github.com/JJDSNT/aros-agents/blob/main/docs/express-roadmap.md), [Inference Express](https://github.com/JJDSNT/aros-inference/blob/main/docs/roadmap.md#inference-express--kitty-reference-delivery). The [proposed joint execution roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md) refines this direction: KITTY's delivered product consumes Agents' direct native APIs, after J0 closes prior Inference commitments. In addition KITTY may serve as a bounded experimental consumer of the qualified SE2 AG-UI endpoint, for practical comparison and learning; independent protocol conformance is still necessary for SE2. Use qualified shared libwebsockets HTTP/SSE only in the experiment, not as a prerequisite of the native product.
 
 ## Source baseline and observed implementation
 
@@ -46,8 +46,8 @@ A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint 
 KITTY GUI (Zune owner task) ── KITT (levels/reset only)
           ↕ bounded native messages: UTF-8, states, envelope, commands
 KITTY dialogue controller (application-owned worker/task)
-          ├─ native AG-UI client → Agents SE2 HTTP/SSE endpoint
-          │      └─ D2 + SE1 session → D3 cognition → inference.library (one GGUF model/session)
+          ├─ direct native D2 + SE1 session → D3 cognition → inference.library (one GGUF model/session)
+          ├─ optional experimental AG-UI client → SE2 endpoint → same native contracts
           ├─ voice services from Inference (capture, KWS/VAD, STT, TTS)
           │      └─ AHI playback + own-voice envelope
           └─ scoped native capabilities; optional MCP/Flow later
@@ -64,7 +64,7 @@ universally. The controller owns one logical conversation, the bounded
 transcript/history/prompt presentation policy, and audio lifecycle. Agents
 owns execution state, cognitive binding/session, operation events and action
 mediation. No automatic long-term memory, tool parser, daemon, or persistence
-is implied. SE1 is sufficient for a native foundation probe. The proposed joint K3 reference product consumes SE2 AG-UI through qualified HTTP/SSE; A2UI, A2A, Flow and Matter are not prerequisites. The server owns native session/operation handles, the client consumes bounded correlated events.
+is implied. SE1 is the foundation of the direct native K3 product. The experimental AG-UI path uses qualified HTTP/SSE and compares the same user scenarios once both native and SE2 paths are available; it is not a product dependency. A2UI, A2A, Flow and Matter are not prerequisites. The respective controller or SE2 server owns native session/operation handles; the UI consumes bounded correlated events. Do not run both paths for one turn or maintain two histories/models. Measure output, event/state consistency, latency, memory, cancellation and fault recovery; decide whether to retain an optional production adapter after evidence and review.
 
 ## Concrete findings and minimum changes to investigate
 
@@ -87,7 +87,7 @@ is implied. SE1 is sufficient for a native foundation probe. The proposed joint 
    model and prompt options; test limits, multi-turn context, cancel, reset,
    ownership and cleanup. Resolve only evidenced interface gaps.
 2. **K3b: KITTY text agent.** Integrate the chosen controller seam behind the
-   existing Zune messages; text input via the native AG-UI client to the qualified SE2 endpoint, correlated
+   existing Zune messages; text input via the direct native Agents session, correlated
    events/results to transcript, no blocking UI, no duplicate model/history.
 3. **K3c: voice parity.** Reuse existing STT/TTS/AHI and UI envelope; single
    conversation owner, typed and replay spoken turns, no recursive
@@ -102,7 +102,7 @@ K4 reuses the wake detector to admit an agent run, never grants authority
 from the wake phrase. K5 adds desktop integration. K6 extends the
 already-agent-backed product with richer native capabilities, optional
 MCP/Flow and qualified external interactions (Matter is an example, not a
-gate). SE2 remains an independently qualified AG-UI milestone and its endpoint is required for the proposed actual KITTY path. Use K3 plus wake/rearm and the necessary desktop interaction from K4/K5 as the joint native Express reference delivery; do not pull unrelated later milestones into the gate.
+gate). SE2 remains an independently qualified AG-UI milestone; an experimental KITTY client is a useful practical validation path, not a requirement for native K3. Use K3 plus wake/rearm and the necessary desktop interaction from K4/K5 as the joint native Express reference delivery; do not pull unrelated later milestones into the gate.
 
 Acceptance: record exact code revisions, SDK/image, chosen models and
 provider versions, limits and effective memory, typed/replay and real
