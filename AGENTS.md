@@ -1,5 +1,7 @@
 # Development guidance
 
+Before joint KITTY implementation, read the [proposed coordinated Express roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md). J0 (existing Inference commitments) and owner approval precede implementation; KITTY uses the SE2 AG-UI endpoint while keeping KITT independent. Preserve the existing k3-kitty branch evidence and reconcile it with main planning.
+
 Respect the project's existing documentation and scope; follow the [AROS SDK workflow](https://github.com/JJDSNT/aros-sdk/blob/main/WORKFLOW.md) when using shared workspaces.
 
 ## Endianness independence (required)
