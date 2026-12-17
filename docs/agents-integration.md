@@ -42,12 +42,14 @@ A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint 
 
 ## Recommended ownership
 
+Recognize the current conversational [voice-worker as a reference composition](https://github.com/JJDSNT/aros-inference/blob/main/docs/voice-architecture.md#reference-composition-and-voice-worker-boundary), not as the generic voice service. Its agent-backed evolution coordinates native voice and agent sessions, routes transcripts and responses, and handles correlated interaction/cancellation. Move only duplicated or misplaced provider responsibilities to the relevant existing module; do not replace the current worker by a new voice engine or require a new repository. Preserve the non-agent complete-turn regression path.
+
 Follow the [formal native voice module boundary](https://github.com/JJDSNT/aros-inference/blob/main/docs/voice-architecture.md#formalized-native-voice-module). The existing components are the module foundation; consume their independent perception and speech capabilities directly from KITTY, rather than the mandatory LLM turn in the private voice-worker. Reuse local providers and owner-task contracts; no new separate voice.library dependency.
 
 ```text
 KITTY GUI (Zune owner task) ── KITT (levels/reset only)
           ↕ bounded native messages: UTF-8, states, envelope, commands
-KITTY dialogue controller (application-owned worker/task)
+KITTY dialogue controller / reference voice-worker (application-owned worker/task, composition only)
           ├─ direct native D2 + SE1 session → D3 cognition → inference.library (one GGUF model/session)
           ├─ independent native voice module (capture, KWS/VAD, STT, TTS)
           │      └─ AHI playback + own-voice envelope
