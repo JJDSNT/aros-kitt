@@ -1,6 +1,6 @@
 # Development guidance
 
-Before joint KITTY implementation, read the [proposed coordinated Express roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md). J0 (existing Inference commitments) and owner approval precede implementation; KITTY is delivered solely through direct native Agents integration, with SE2 and experimental AG-UI validation deferred outside this Express and KITT remaining independent. Preserve the existing k3-kitty branch evidence and reconcile it with main planning.
+Before joint KITTY implementation, read the [proposed coordinated Express roadmap](https://github.com/JJDSNT/aros-sapience/blob/main/docs/kitty-express-joint-roadmap.md). J0 (existing Inference commitments) and owner approval precede implementation; KITTY is delivered solely through direct native Agents integration, with SE2 and experimental AG-UI validation deferred outside this Express and KITT remaining independent. Preserve the existing k3-kitty branch evidence and reconcile it with main planning. [Sapience Voice Express](https://github.com/JJDSNT/aros-sapience/blob/main/docs/voice-express-roadmap.md) governs VE6: consume the optional native Agents conversational capability, including voice, without reimplementing the shared dialogue/voice coordinator in KITTY.
 
 Respect the project's existing documentation and scope; follow the [AROS SDK workflow](https://github.com/JJDSNT/aros-sdk/blob/main/WORKFLOW.md) when using shared workspaces.
 
