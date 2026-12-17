@@ -4,7 +4,7 @@
 
 KITT: reusable native presentation component, independent of inference, microphone capture, networking, conversation history and playback ownership. Multiple instances must be possible. Each instance represents one explicitly selected voice stream.
 
-KITTY: reference assistant application, responsible for conversation lifecycle, wake word, preferences, audio routing, cancellation and integration with Sapience. Reuse the existing voice-dialogue controller where practical; extract shared logic only when justified.
+KITTY: reference assistant application, responsible for the user dialogue, bounded transcript/history and prompt policy, wake word, preferences, audio routing and cancellation coordination. From K3, use Agents for native agent identity, execution, cognitive binding, session/run events and mediated actions. Reuse the existing voice-dialogue worker and services where practical; extract shared logic only when justified. A single controller owns the conversation; do not keep duplicate models or histories.
 
 Sapience: inference, agents, MCP and flow capabilities remain in their respective projects. No new AI runtime is required for KITT.
 
@@ -20,4 +20,4 @@ The application may provide compact and expanded views, with transcript and sett
 
 ## Integration
 
-See [Sapience](https://github.com/JJDSNT/aros-sapience), [inference](https://github.com/JJDSNT/aros-inference), [agents](https://github.com/JJDSNT/aros-agents), [MCP](https://github.com/JJDSNT/aros-mcp) and [Flow](https://github.com/JJDSNT/aros-flow). These are intended integration points, not claims of completed integration.
+See [Sapience](https://github.com/JJDSNT/aros-sapience), [inference](https://github.com/JJDSNT/aros-inference), [agents](https://github.com/JJDSNT/aros-agents), [MCP](https://github.com/JJDSNT/aros-mcp) and [Flow](https://github.com/JJDSNT/aros-flow). The existing `k3-kitty` application is a Zune client of the Inference voice worker. The next direction is native Agents integration in K3; keep KITT independent and the existing standalone voice path working. The [source audit and K3 integration plan](agents-integration.md) identifies the current contract gaps, owner-task/message boundaries and validation steps. AG-UI and other interoperability protocols remain optional. The agent-backed integration has not yet been implemented or qualified.
