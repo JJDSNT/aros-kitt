@@ -4,8 +4,7 @@
 from K3, not only after a standalone conversational architecture has been
 completed. This is a source audit and revised delivery plan, not an
 implementation or a new native qualification. KITT remains independent.
-No priority change to Agents Express or Inference, no new protocol or
-system library requirement.
+A subsequent owner refinement on 2026-12-16 makes robust native KITTY the joint Agents/Inference Express reference product and acceptance gate. See [joint Sapience gate](https://github.com/JJDSNT/aros-sapience/blob/main/docs/express-roadmap.md#joint-functional-acceptance), [Agents Express](https://github.com/JJDSNT/aros-agents/blob/main/docs/express-roadmap.md), [Inference Express](https://github.com/JJDSNT/aros-inference/blob/main/docs/roadmap.md#inference-express--kitty-reference-delivery). No new mandatory protocol or system library requirement.
 
 ## Source baseline and observed implementation
 
@@ -104,7 +103,7 @@ K4 reuses the wake detector to admit an agent run, never grants authority
 from the wake phrase. K5 adds desktop integration. K6 extends the
 already-agent-backed product with richer native capabilities, optional
 MCP/Flow and qualified external interactions (Matter is an example, not a
-gate). Do not implement SE2 or change the Sapience delivery order in K3.
+gate). SE2 remains an independent AG-UI milestone and is not a prerequisite of native K3. Use K3 plus wake/rearm and the necessary desktop interaction from K4/K5 as the joint native Express reference delivery; do not pull unrelated later milestones into the gate.
 
 Acceptance: record exact code revisions, SDK/image, chosen models and
 provider versions, limits and effective memory, typed/replay and real
@@ -116,7 +115,7 @@ priority; m68k, actual LE/BE qualification, limited palettes, physical
 microphone and broader platform profiles remain tracked, not silently
 accepted. Follow the shared endianness audit for typed buffers/PCM.
 
-No implementation, build or execution was performed by this audit. Align
+The joint gate requires robust integration beyond the K3a–K3d probes, including actual microphone/speaker qualification distinguished from replay and monitor tests, repeated lifecycle and resource/failure recovery. No implementation, build or execution was performed by this audit. Align
 branches and local worktrees with the current shared SDK workflow before
 development. Reconcile the documentation on `main` with the active
 `k3-kitty` branch when resuming; do not discard or rewrite its evidence.
